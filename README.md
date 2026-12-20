@@ -169,34 +169,34 @@ Open `TestResults/CoverageReport/index.html` in a browser.
 
 ### Main menu
 
-![Main menu](screenshots/Main_menu.png)
+![Main menu](Screenshots/Main_menu.png)
 
 ### Adding a cost record
 
-![Cost_record](screenshots/Cost_record.png)
+![Cost_record](Screenshots/Cost_record.png)
 
 ### Budget alert (event output)
 
-![Budget Alert](screenshots/Budget_alert.png)
+![Budget Alert](Screenshots/Budget_alert.png)
 
 ### Over-budget status
 
-![Over Budget](screenshots/Over_budget.png)
+![Over Budget](Screenshots/Over_budget.png)
 
 ### R1 report
 
-![Report_1](screenshots/R1.png)
+![Report_1](Screenshots/R1.png)
 
 ### R2 report
 
-![Report_2](screenshots/R2.png)
+![Report_2](Screenshots/R2.png)
 
 ### R3 report
 
-![Report_3](screenshots/R3.png)
+![Report_3](Screenshots/R3.png)
 
 ## Coverage Report (Coverlet)
 
-![Test_Report](screenshots/Test_Report.png)
+![Test_Report](Screenshots/Test_Report.png)
 
 
