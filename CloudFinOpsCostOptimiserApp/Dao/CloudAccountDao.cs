@@ -26,7 +26,7 @@ namespace CloudFinOpsCostOptimiserApp.Dao
                      MapAccount, new SqlParameter("@Name", accountName)).FirstOrDefault();
 
         public List<CloudAccount> GetAllCloudAccounts() =>
-            db.Query($"SELECT {Columns} FROM cloud_account ORDER BY account_name", MapAccount);
+            db.Query($"SELECT {Columns} FROM cloud_account ORDER BY account_id", MapAccount);
 
         public int AddCloudAccount(CloudAccount account) =>
             Convert.ToInt32(db.ExecuteScalar(

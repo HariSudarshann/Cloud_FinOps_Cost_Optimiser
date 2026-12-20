@@ -26,7 +26,7 @@ namespace CloudFinOpsCostOptimiserApp.Dao
                      MapTeam, new SqlParameter("@Name", teamName)).FirstOrDefault();
 
         public List<Team> GetAllTeams() =>
-            db.Query($"SELECT {Columns} FROM team ORDER BY team_name", MapTeam);
+            db.Query($"SELECT {Columns} FROM team ORDER BY team_id", MapTeam);
 
         public int AddTeam(Team team) =>
             Convert.ToInt32(db.ExecuteScalar(

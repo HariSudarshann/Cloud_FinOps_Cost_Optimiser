@@ -32,7 +32,7 @@ namespace CloudFinOpsCostOptimiserApp.Dao
                      new SqlParameter("@ProviderId", providerResourceId)).FirstOrDefault();
 
         public List<Resource> GetAllResources() =>
-            db.Query($"SELECT {ResourceColumns} FROM resource ORDER BY resource_name", MapResource);
+            db.Query($"SELECT {ResourceColumns} FROM resource ORDER BY resource_id", MapResource);
 
         public int AddResource(Resource resource) =>
             Convert.ToInt32(db.ExecuteScalar(
@@ -56,7 +56,7 @@ namespace CloudFinOpsCostOptimiserApp.Dao
                      new SqlParameter("@Value", tagValue)).FirstOrDefault();
 
         public List<Tag> GetAllTags() =>
-            db.Query($"SELECT {TagColumns} FROM tag ORDER BY tag_key, tag_value", MapTag);
+            db.Query($"SELECT {TagColumns} FROM tag ORDER BY tag_id", MapTag);
 
         public int AddTag(Tag tag) =>
             Convert.ToInt32(db.ExecuteScalar(

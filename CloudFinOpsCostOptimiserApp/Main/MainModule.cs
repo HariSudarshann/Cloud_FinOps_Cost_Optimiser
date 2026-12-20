@@ -23,17 +23,20 @@ namespace CloudFinOpsCostOptimiserApp.Main
                 accountService = new CloudAccountService();
                 teamService = new TeamService();
                 resourceService = new ResourceService();
-                costService = new CostService();
                 budgetService = new BudgetService();
+                costService = new CostService(budgetService);   // same instance, so the event reaches us
                 recommendationService = new RecommendationService();
                 reportService = new ReportService();
+
+                // Subscribe once. Every alert raised by this budget service will call the handler.
+                budgetService.BudgetThresholdCrossed += OnBudgetThresholdCrossed;
 
                 bool running = true;
                 while (running)
                 {
                     ShowMenu();
                     string choice = Console.ReadLine();
-                    if (choice == null) break;   // input closed
+                    if (choice == null) break;
                     Console.WriteLine();
 
                     try
@@ -83,6 +86,7 @@ namespace CloudFinOpsCostOptimiserApp.Main
                     }
                 }
 
+                budgetService.BudgetThresholdCrossed -= OnBudgetThresholdCrossed;
                 Console.WriteLine("Goodbye.");
             }
             catch (Exception ex)
@@ -186,6 +190,7 @@ namespace CloudFinOpsCostOptimiserApp.Main
             decimal cost = ReadDecimal("Cost for the day: ", minimum: 0);
             decimal util = ReadDecimal("Average utilisation % (0-100): ", minimum: 0, maximum: 100);
 
+            // If a threshold is crossed, OnBudgetThresholdCrossed runs during this call.
             BudgetStatus status = costService.AddCostRecord(resourceId, date, cost, util);
 
             if (status.TeamName == "Unallocated")
@@ -202,9 +207,13 @@ namespace CloudFinOpsCostOptimiserApp.Main
 
             ShowSuccess("Cost record saved.");
             PrintBudgetStatus(status);
+        }
 
-            if (status.AlertRaised)
-                ShowWarning($"ALERT: {status.TeamName} has reached {status.ConsumedPct}% of its budget.");
+        // Event handler: runs each time BudgetService announces a new alert.
+        private static void OnBudgetThresholdCrossed(object sender, BudgetAlertEventArgs e)
+        {
+            ShowWarning($"ALERT: {e.TeamName} has reached {e.ConsumedPct}% of its budget " +
+                        $"({e.MonthToDate:N2} of {e.BudgetAmount:N2}) at {e.RaisedAt:yyyy-MM-dd HH:mm}.");
         }
 
         private static void DefineBudget()
@@ -337,6 +346,14 @@ namespace CloudFinOpsCostOptimiserApp.Main
             Console.WriteLine($"Month-to-date:      {s.MonthToDateCost:N2}");
             Console.WriteLine($"Consumed:           {s.ConsumedPct}%");
             Console.WriteLine($"Month-end forecast: {s.ForecastMonthEnd:N2}");
+
+            if (s.ConsumedPct >= 100)
+                ShowError($"OVER BUDGET: {s.TeamName} has spent {s.MonthToDateCost - s.BudgetAmount:N2} more than its budget.");
+
+            if (s.AlertRaised)
+                ShowWarning("80% threshold alert: raised for this month.");
+            else
+                Console.WriteLine("80% threshold alert: not reached yet.");
         }
 
         private static void ShowError(string message)

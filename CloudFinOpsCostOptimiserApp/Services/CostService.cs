@@ -1,9 +1,7 @@
 ﻿using CloudFinOpsCostOptimiserApp.Dao;
 using CloudFinOpsCostOptimiserApp.Entity;
 using CloudFinOpsCostOptimiserApp.Exceptions;
-using System;
-using System.Collections.Generic;
-using System.Text;
+
 
 namespace CloudFinOpsCostOptimiserApp.Services
 {
@@ -15,8 +13,9 @@ namespace CloudFinOpsCostOptimiserApp.Services
         private readonly ITeamService _teamService;
         private readonly IBudgetService _budgetService;
 
-        public CostService()
-            : this(new CostDao(), new ReportDao(), new ResourceService(), new TeamService(), new BudgetService()) { }
+        // The budget service must be shared with the caller, so that event subscribers see the events.
+        public CostService(IBudgetService budgetService)
+            : this(new CostDao(), new ReportDao(), new ResourceService(), new TeamService(), budgetService) { }
 
         public CostService(ICostDao costDao, IReportDao reportDao, IResourceService resourceService,
                            ITeamService teamService, IBudgetService budgetService)
@@ -52,7 +51,6 @@ namespace CloudFinOpsCostOptimiserApp.Services
             Budget budget = _budgetService.GetBudgetForTeamAndMonth(teamId.Value, monthStart);
             if (budget == null)
             {
-                // No budget to check against, so the cost is saved without an alert.
                 _costDao.SaveCostRecord(record, null);
                 return new BudgetStatus { TeamName = team.TeamName };
             }
@@ -60,12 +58,19 @@ namespace CloudFinOpsCostOptimiserApp.Services
             decimal monthToDateAfter = _reportDao.GetMonthToDateCostForTeam(team.TeamName, monthStart, recordDate.Date)
                                        + costAmount;
 
-            // BR3 is checked inside BudgetService. The alert is saved in the same transaction as the cost.
+            // 1. Decide whether an alert is due (no side effects).
             Alert alert = _budgetService.CreateAlertIfThresholdCrossed(budget, monthToDateAfter);
 
+            // 2. Save the cost and the alert in one transaction. If this throws, no event is raised.
             _costDao.SaveCostRecord(record, alert);
 
-            return _budgetService.BuildStatus(team.TeamName, budget, monthToDateAfter, recordDate.Date, alert != null);
+            // 3. Only after the commit, announce the alert (unchanged).
+            _budgetService.RaiseBudgetThresholdCrossed(team.TeamName, budget, alert, monthToDateAfter);
+
+            // 4. Status for the screen: the 80% alert exists for the month, whether it was just created or earlier.
+            bool alertExists = alert != null || _budgetService.AlertExists(budget.BudgetId);
+
+            return _budgetService.BuildStatus(team.TeamName, budget, monthToDateAfter, recordDate.Date, alertExists);
         }
     }
 }
