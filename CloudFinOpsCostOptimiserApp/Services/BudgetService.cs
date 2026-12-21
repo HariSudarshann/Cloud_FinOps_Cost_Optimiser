@@ -91,7 +91,6 @@ namespace CloudFinOpsCostOptimiserApp.Services
             OnBudgetThresholdCrossed(args);
         }
 
-        // Copy the delegate to a local first, so a subscriber removed on another thread cannot cause a null reference.
         protected virtual void OnBudgetThresholdCrossed(BudgetAlertEventArgs e)
         {
             EventHandler<BudgetAlertEventArgs> handler = BudgetThresholdCrossed;

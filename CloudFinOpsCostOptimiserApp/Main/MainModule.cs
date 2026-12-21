@@ -28,7 +28,6 @@ namespace CloudFinOpsCostOptimiserApp.Main
                 recommendationService = new RecommendationService();
                 reportService = new ReportService();
 
-                // Subscribe once. Every alert raised by this budget service will call the handler.
                 budgetService.BudgetThresholdCrossed += OnBudgetThresholdCrossed;
 
                 bool running = true;
@@ -111,20 +110,24 @@ namespace CloudFinOpsCostOptimiserApp.Main
             Console.WriteLine("   3. Register resource               (FR1)");
             Console.WriteLine("   4. Create tag                      (FR1)");
             Console.WriteLine("   5. Tag a resource                  (FR1, many-to-many)");
+            Console.WriteLine("---------------------------------------------------------------");
             Console.WriteLine(" Costs and budgets");
             Console.WriteLine("   6. Add daily cost record           (FR2, FR3, FR4)");
             Console.WriteLine("   7. Define team budget              (FR4)");
             Console.WriteLine("   8. Show budget status and forecast (FR4)");
+            Console.WriteLine("---------------------------------------------------------------");
             Console.WriteLine(" Recommendations");
             Console.WriteLine("   9. Raise recommendation            (FR5)");
             Console.WriteLine("  10. Accept recommendation           (FR5)");
             Console.WriteLine("  11. Reject recommendation           (FR5)");
             Console.WriteLine("  12. Apply recommendation            (FR5, BR4)");
             Console.WriteLine("  13. List recommendations");
+            Console.WriteLine("---------------------------------------------------------------");
             Console.WriteLine(" Reports");
             Console.WriteLine("  14. R1 Month-to-date cost per team");
             Console.WriteLine("  15. R2 Ten most expensive resources");
             Console.WriteLine("  16. R3 Savings identified vs realised");
+            Console.WriteLine("---------------------------------------------------------------");
             Console.WriteLine(" Views");
             Console.WriteLine("  17. View accounts, teams, resources, tags and budgets");
             Console.WriteLine("  18. View budget alerts");
